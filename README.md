@@ -1,4 +1,29 @@
-# NinjaTrader 8 MCP Server
+# AI-to-trading-platform integration
+
+A Node.js MCP server bridges an AI client to NinjaTrader 8 through a C# add-on and local HTTP API. The project demonstrates cross-runtime integration, protocol design and automation.
+
+**Technical stack:** JavaScript · Node.js · C# · MCP · HTTP · PowerShell
+
+**Engineering highlights:** 26 documented MCP tools; local bridge for a desktop platform without an external HTTP API.
+
+## System architecture / research workflow
+
+```mermaid
+flowchart TD
+A[AI client] -->|MCP JSON-RPC| B[Node.js server]
+B -->|Local HTTP| C[C sharp NinjaScript add-on]
+C --> D[NinjaTrader internal API]
+D --> E[Market data and account state]
+D --> F[Order and strategy operations]
+```
+
+## Scope and limitations
+
+Use simulation first; order-management tools can change account state. Local runtime verification requires NinjaTrader 8.
+
+## Technical documentation
+
+## NinjaTrader 8 MCP Server
 
 Claude Code integration for NinjaTrader 8. Gives Claude direct access to accounts, positions,
 orders, market data, charts, and strategy management through a NinjaScript Add-On running
