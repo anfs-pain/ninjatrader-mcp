@@ -1,35 +1,25 @@
-# AI-to-trading-platform integration
+# NinjaTrader 8 MCP Server
 
-A Node.js MCP server bridges an AI client to NinjaTrader 8 through a C# add-on and local HTTP API. The project demonstrates cross-runtime integration, protocol design and automation.
+This project connects Claude Code to the NinjaTrader 8 Windows desktop application. A Node.js server speaks the Model Context Protocol (MCP) over standard input and output and calls a local HTTP bridge. A C# NinjaScript add-on running inside NinjaTrader provides access to platform APIs.
 
-**Technical stack:** JavaScript · Node.js · C# · MCP · HTTP · PowerShell
+**Start here:** [Architecture](#architecture) · [Simulation setup](#quick-setup) · [API reference](#api-reference)
 
-**Engineering highlights:** 26 documented MCP tools; local bridge for a desktop platform without an external HTTP API.
+> **Use a simulation account for evaluation.** The integration is not read-only: order and strategy tools can change account state. Local runtime verification requires NinjaTrader 8 on Windows.
 
-## System architecture / research workflow
+## Architecture
 
 ```mermaid
 flowchart TD
-A[AI client] -->|MCP JSON-RPC| B[Node.js server]
-B -->|Local HTTP| C[C sharp NinjaScript add-on]
-C --> D[NinjaTrader internal API]
-D --> E[Market data and account state]
-D --> F[Order and strategy operations]
+    client["Claude Code"] -->|MCP over stdio| node["Node.js MCP server"]
+    node -->|Local HTTP| addon["C# NinjaScript add-on"]
+    addon --> platform["NinjaTrader 8 APIs"]
+    platform --> read["Read: market data, charts, and account state"]
+    platform --> write["Write: order and strategy operations"]
 ```
 
-## Scope and limitations
+The [Node.js server](src/server.js) exposes 26 MCP tools; its [HTTP client](src/api.js) talks to the [NinjaScript add-on](nt8-addon/McpBridgeAddon.cs).
 
-Use simulation first; order-management tools can change account state. Local runtime verification requires NinjaTrader 8.
-
-## Technical documentation
-
-## NinjaTrader 8 MCP Server
-
-Claude Code integration for NinjaTrader 8. Gives Claude direct access to accounts, positions,
-orders, market data, charts, and strategy management through a NinjaScript Add-On running
-inside NT8.
-
-## Architecture
+### Detailed call flow
 
 ```
 Claude Code (claude.ai/code)
@@ -73,7 +63,7 @@ its internal .NET APIs to an HTTP listener on `localhost:7890`. Without it, noth
 ## Quick Setup
 
 ### Prerequisites
-- NinjaTrader 8 (any account — Sim, Demo, or Live)
+- NinjaTrader 8 on Windows, with a simulation account for evaluation
 - Node.js 18+
 - Claude Code
 
@@ -117,23 +107,13 @@ npm install
 
 ### 5. Register with Claude Code
 
-Add to `~/.claude/settings.json` under `mcpServers`:
+With NinjaTrader 8 running and a simulation account selected, replace `C:/path/to/ninjatrader-mcp` with your local clone path. Register the local stdio server using the [Claude Code MCP CLI](https://code.claude.com/docs/en/mcp#option-3-add-a-local-stdio-server):
 
-```json
-"ninjatrader": {
-  "command": "node",
-  "args": ["C:/path/to/ninjatrader-mcp/src/server.js"],
-  "env": {
-    "NINJATRADER_MODE": "local",
-    "NINJATRADER_LOCAL_URL": "http://localhost:7890"
-  }
-}
+```powershell
+claude mcp add --env NINJATRADER_MODE=local --env NINJATRADER_LOCAL_URL=http://localhost:7890 --transport stdio ninjatrader -- node "C:/path/to/ninjatrader-mcp/src/server.js"
 ```
 
-Restart Claude Code, then verify:
-```
-Use nt_health_check to verify NinjaTrader is connected.
-```
+Run `claude mcp get ninjatrader` to check the registration. In Claude Code, use `nt_health_check` to verify connectivity without placing an order.
 
 ---
 
