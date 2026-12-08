@@ -178,8 +178,7 @@ curl -X POST http://localhost:7890/api/order/place \
 
 **Field names:** `accountId` (not `account`), `instrument` (not `symbol`)
 
-**NT8 symbol format:** Use `NQ 09-26` (futures month-year code). The current front month
-as of mid-2026 is `NQ 09-26`. Quarterly rolls change this in March/June/September/December.
+**`NQ 09-26` is a format example, not a current contract recommendation. Use the instrument and contract month listed in your NinjaTrader simulation workspace.
 
 ---
 
