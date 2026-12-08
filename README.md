@@ -238,6 +238,12 @@ ninjatrader-mcp/
 ```
 
 ---
+credit: 
+
+this project started from https://github.com/ozmnf4/ninjatrader-mcp
+
+---
+
 
 ## License
 
