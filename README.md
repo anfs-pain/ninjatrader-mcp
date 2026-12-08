@@ -185,12 +185,7 @@ as of mid-2026 is `NQ 09-26`. Quarterly rolls change this in March/June/Septembe
 
 ## Accounts (Simulation)
 
-| Account | Connection | Cash |
-|---------|-----------|------|
-| Sim101 | Simulation | $100,000 |
-| DEMO7847095 | Simulation | $50,000 |
-| Backtest | - | $100,000 |
-| Playback101 | - | $0 |
+`Sim101` is an example. Confirm the simulation account name in your own NinjaTrader installation.
 
 ---
 
@@ -218,7 +213,7 @@ The MCP server itself only needs `NINJATRADER_MODE` and `NINJATRADER_LOCAL_URL`.
 | Compile error in NinjaScript Editor | API mismatch (rare) | See `nt8-addon/McpBridgeAddon.cs` header comments |
 | `Account not found` | No broker connection | Connect Simulation account in NT8 Connections menu |
 | Quote returns zeros | Market closed or no subscription | Normal on weekends; open a chart for that symbol |
-| Order state: Rejected | Market hours (Sim broker) | Expected outside RTH; will fill when market opens |
+| Order state: Rejected | The simulator rejected the order | Check NinjaTrader's rejection reason and confirm order status in the simulation workspace |
 | `instrument is required` | Wrong field name | Use `instrument` not `symbol` in order body |
 
 ---
