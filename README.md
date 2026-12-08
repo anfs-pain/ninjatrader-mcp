@@ -1,10 +1,25 @@
 # NinjaTrader 8 MCP Server
 
-Claude Code integration for NinjaTrader 8. Gives Claude direct access to accounts, positions,
-orders, market data, charts, and strategy management through a NinjaScript Add-On running
-inside NT8.
+This project connects Claude Code to the NinjaTrader 8 Windows desktop application. A Node.js server speaks the Model Context Protocol (MCP) over standard input and output and calls a local HTTP bridge. A C# NinjaScript add-on running inside NinjaTrader provides access to platform APIs.
+
+**Start here:** [Architecture](#architecture) · [Simulation setup](#quick-setup) · [API reference](#api-reference)
+
+> **Use a simulation account for evaluation.** The integration is not read-only: order and strategy tools can change account state. Local runtime verification requires NinjaTrader 8 on Windows.
 
 ## Architecture
+
+```mermaid
+flowchart TD
+    client["Claude Code"] -->|MCP over stdio| node["Node.js MCP server"]
+    node -->|Local HTTP| addon["C# NinjaScript add-on"]
+    addon --> platform["NinjaTrader 8 APIs"]
+    platform --> read["Read: market data, charts, and account state"]
+    platform --> write["Write: order and strategy operations"]
+```
+
+The [Node.js server](src/server.js) exposes 26 MCP tools; its [HTTP client](src/api.js) talks to the [NinjaScript add-on](nt8-addon/McpBridgeAddon.cs).
+
+### Detailed call flow
 
 ```
 Claude Code (claude.ai/code)
@@ -48,7 +63,7 @@ its internal .NET APIs to an HTTP listener on `localhost:7890`. Without it, noth
 ## Quick Setup
 
 ### Prerequisites
-- NinjaTrader 8 (any account — Sim, Demo, or Live)
+- NinjaTrader 8 on Windows, with a simulation account for evaluation
 - Node.js 18+
 - Claude Code
 
@@ -92,23 +107,13 @@ npm install
 
 ### 5. Register with Claude Code
 
-Add to `~/.claude/settings.json` under `mcpServers`:
+With NinjaTrader 8 running and a simulation account selected, replace `C:/path/to/ninjatrader-mcp` with your local clone path. Register the local stdio server using the [Claude Code MCP CLI](https://code.claude.com/docs/en/mcp#option-3-add-a-local-stdio-server):
 
-```json
-"ninjatrader": {
-  "command": "node",
-  "args": ["C:/path/to/ninjatrader-mcp/src/server.js"],
-  "env": {
-    "NINJATRADER_MODE": "local",
-    "NINJATRADER_LOCAL_URL": "http://localhost:7890"
-  }
-}
+```powershell
+claude mcp add --env NINJATRADER_MODE=local --env NINJATRADER_LOCAL_URL=http://localhost:7890 --transport stdio ninjatrader -- node "C:/path/to/ninjatrader-mcp/src/server.js"
 ```
 
-Restart Claude Code, then verify:
-```
-Use nt_health_check to verify NinjaTrader is connected.
-```
+Run `claude mcp get ninjatrader` to check the registration. In Claude Code, use `nt_health_check` to verify connectivity without placing an order.
 
 ---
 
@@ -173,19 +178,13 @@ curl -X POST http://localhost:7890/api/order/place \
 
 **Field names:** `accountId` (not `account`), `instrument` (not `symbol`)
 
-**NT8 symbol format:** Use `NQ 09-26` (futures month-year code). The current front month
-as of mid-2026 is `NQ 09-26`. Quarterly rolls change this in March/June/September/December.
+**`NQ 09-26` is a format example, not a current contract recommendation. Use the instrument and contract month listed in your NinjaTrader simulation workspace.
 
 ---
 
 ## Accounts (Simulation)
 
-| Account | Connection | Cash |
-|---------|-----------|------|
-| Sim101 | Simulation | $100,000 |
-| DEMO7847095 | Simulation | $50,000 |
-| Backtest | - | $100,000 |
-| Playback101 | - | $0 |
+`Sim101` is an example. Confirm the simulation account name in your own NinjaTrader installation.
 
 ---
 
@@ -213,7 +212,7 @@ The MCP server itself only needs `NINJATRADER_MODE` and `NINJATRADER_LOCAL_URL`.
 | Compile error in NinjaScript Editor | API mismatch (rare) | See `nt8-addon/McpBridgeAddon.cs` header comments |
 | `Account not found` | No broker connection | Connect Simulation account in NT8 Connections menu |
 | Quote returns zeros | Market closed or no subscription | Normal on weekends; open a chart for that symbol |
-| Order state: Rejected | Market hours (Sim broker) | Expected outside RTH; will fill when market opens |
+| Order state: Rejected | The simulator rejected the order | Check NinjaTrader's rejection reason and confirm order status in the simulation workspace |
 | `instrument is required` | Wrong field name | Use `instrument` not `symbol` in order body |
 
 ---
